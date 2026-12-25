@@ -1,5 +1,4 @@
 import os
-import shutil
 import tempfile
 
 import streamlit as st
@@ -15,28 +14,24 @@ from langchain_core.runnables import RunnablePassthrough
 
 load_dotenv()
 
-FAISS_INDEX_DIR = "faiss"
-
-
-def build_vector_store(pdf_path: str) -> FAISS:
-    if os.path.exists(FAISS_INDEX_DIR):
-        shutil.rmtree(FAISS_INDEX_DIR)
-    os.makedirs(FAISS_INDEX_DIR)
-
+def build_vector_store(pdf_path: str, api_key: str) -> FAISS:
+    """Index one PDF in memory, so documents of different visitors never mix."""
     loader = PyPDFLoader(pdf_path)
     documents = loader.load()
 
     splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
     chunks = splitter.split_documents(documents)
 
-    embeddings = GoogleGenerativeAIEmbeddings(model="models/gemini-embedding-001")
-    vector_store = FAISS.from_documents(chunks, embeddings)
-    vector_store.save_local(FAISS_INDEX_DIR)
-    return vector_store
+    embeddings = GoogleGenerativeAIEmbeddings(
+        model="models/gemini-embedding-001", google_api_key=api_key
+    )
+    return FAISS.from_documents(chunks, embeddings)
 
 
-def build_chain(vector_store: FAISS):
-    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash", temperature=0.3)
+def build_chain(vector_store: FAISS, api_key: str):
+    llm = ChatGoogleGenerativeAI(
+        model="gemini-2.5-flash", temperature=0.3, google_api_key=api_key
+    )
     retriever = vector_store.as_retriever(search_kwargs={"k": 5})
 
     prompt = ChatPromptTemplate.from_messages([
@@ -72,8 +67,10 @@ st.caption("Upload a PDF, then ask anything about its contents.")
 api_key = os.getenv("GOOGLE_API_KEY", "")
 if not api_key:
     api_key = st.text_input("Enter your Google Gemini API key", type="password")
-    if api_key:
-        os.environ["GOOGLE_API_KEY"] = api_key
+    st.caption(
+        "The key is used for this browser session only and is not saved. "
+        "Create one in [Google AI Studio](https://aistudio.google.com/app/apikey)."
+    )
 
 uploaded_file = st.file_uploader("Upload a PDF file", type=["pdf"])
 
@@ -86,11 +83,11 @@ if uploaded_file and api_key:
                 tmp.write(uploaded_file.read())
                 tmp_path = tmp.name
             try:
-                vector_store = build_vector_store(tmp_path)
+                vector_store = build_vector_store(tmp_path, api_key)
             finally:
                 os.unlink(tmp_path)
 
-        chain, retriever = build_chain(vector_store)
+        chain, retriever = build_chain(vector_store, api_key)
         st.session_state.file_id = file_id
         st.session_state.chain = chain
         st.session_state.retriever = retriever

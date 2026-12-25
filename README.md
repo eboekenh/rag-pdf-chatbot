@@ -2,6 +2,8 @@
 
 A Streamlit-based chatbot application that enables you to upload PDF documents and ask questions about their contents using Retrieval-Augmented Generation (RAG) powered by Google's Gemini API.
 
+**Live demo:** [ecems-pdf-rag-chatbot.streamlit.app](https://ecems-pdf-rag-chatbot.streamlit.app/). You need your own Gemini API key. It is used for your session only.
+
 ## Features
 
 - **PDF Upload**: Easily upload PDF files to extract and index their content
@@ -81,7 +83,6 @@ streamlit run app.py
 ├── requirements.txt       # Python dependencies
 ├── .env.example          # Example environment variables
 ├── .gitignore            # Git ignore rules
-└── faiss/                # Vector index storage (auto-created)
 ```
 
 ## Configuration
@@ -99,10 +100,6 @@ You can modify the following parameters in `app.py`:
 ### "Permission denied" or API errors
 - Verify your Google Gemini API key is valid and has the required permissions
 - Check that the API is enabled in your Google Cloud project
-
-### Vector index not found
-- The FAISS index is created dynamically when a PDF is uploaded
-- If issues persist, delete the `faiss/` directory and re-upload the PDF
 
 ### Out of memory errors
 - Large PDFs may require more RAM
