@@ -2,7 +2,7 @@
 
 A Streamlit-based chatbot application that enables you to upload PDF documents and ask questions about their contents using Retrieval-Augmented Generation (RAG) powered by Google's Gemini API.
 
-**Live demo:** [ecems-pdf-rag-chatbot.streamlit.app](https://ecems-pdf-rag-chatbot.streamlit.app/). You need your own Gemini API key. It is used for your session only.
+**Live demo:** [ecems-pdf-chatbot.streamlit.app](https://ecems-pdf-chatbot.streamlit.app/). You need your own Gemini API key. It is used for your session only.
 
 ## Features
 
