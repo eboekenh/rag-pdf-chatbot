@@ -12,6 +12,8 @@ from langchain_core.messages import HumanMessage, AIMessage
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.runnables import RunnablePassthrough
 
+from language import choose_language, t
+
 load_dotenv()
 
 def build_vector_store(pdf_path: str, api_key: str) -> FAISS:
@@ -61,24 +63,25 @@ def build_chain(vector_store: FAISS, api_key: str):
 # -- Streamlit UI --------------------------------------------------------------
 
 st.set_page_config(page_title="PDF RAG Chatbot", page_icon="📄", layout="centered")
+choose_language()
 st.title("📄 PDF RAG Chatbot")
-st.caption("Upload a PDF, then ask anything about its contents.")
+st.caption(t("Upload a PDF, then ask anything about its contents."))
 
 api_key = os.getenv("GOOGLE_API_KEY", "")
 if not api_key:
-    api_key = st.text_input("Enter your Google Gemini API key", type="password")
-    st.caption(
+    api_key = st.text_input(t("Enter your Google Gemini API key"), type="password")
+    st.caption(t(
         "The key is used for this browser session only and is not saved. "
         "Create one in [Google AI Studio](https://aistudio.google.com/app/apikey)."
-    )
+    ))
 
-uploaded_file = st.file_uploader("Upload a PDF file", type=["pdf"])
+uploaded_file = st.file_uploader(t("Upload a PDF file"), type=["pdf"])
 
 if uploaded_file and api_key:
     file_id = uploaded_file.name + str(uploaded_file.size)
 
     if st.session_state.get("file_id") != file_id:
-        with st.spinner("Processing PDF and building vector index..."):
+        with st.spinner(t("Processing PDF and building vector index...")):
             with tempfile.NamedTemporaryFile(delete=False, suffix=".pdf") as tmp:
                 tmp.write(uploaded_file.read())
                 tmp_path = tmp.name
@@ -93,7 +96,7 @@ if uploaded_file and api_key:
         st.session_state.retriever = retriever
         st.session_state.messages = []
         st.session_state.chat_history = []
-        st.success(f"Ready! Indexed **{uploaded_file.name}**.")
+        st.success(t("Ready! Indexed **{name}**.", name=uploaded_file.name))
 
     if "messages" not in st.session_state:
         st.session_state.messages = []
@@ -104,13 +107,13 @@ if uploaded_file and api_key:
         with st.chat_message(msg["role"]):
             st.markdown(msg["content"])
 
-    if prompt := st.chat_input("Ask something about the document..."):
+    if prompt := st.chat_input(t("Ask something about the document...")):
         st.session_state.messages.append({"role": "user", "content": prompt})
         with st.chat_message("user"):
             st.markdown(prompt)
 
         with st.chat_message("assistant"):
-            with st.spinner("Thinking..."):
+            with st.spinner(t("Thinking...")):
                 answer = st.session_state.chain.invoke({
                     "question": prompt,
                     "chat_history": st.session_state.chat_history,
@@ -119,10 +122,10 @@ if uploaded_file and api_key:
             st.markdown(answer)
 
             if sources:
-                with st.expander("Sources"):
+                with st.expander(t("Sources")):
                     for doc in sources:
                         page = doc.metadata.get("page", "?")
-                        st.markdown(f"**Page {page + 1}:** {doc.page_content[:300]}...")
+                        st.markdown(f"**{t('Page')} {page + 1}:** {doc.page_content[:300]}...")
 
         st.session_state.messages.append({"role": "assistant", "content": answer})
         st.session_state.chat_history.extend([
@@ -131,6 +134,6 @@ if uploaded_file and api_key:
         ])
 
 elif uploaded_file and not api_key:
-    st.warning("Please enter your Google Gemini API key above to continue.")
+    st.warning(t("Please enter your Google Gemini API key above to continue."))
 else:
-    st.info("Upload a PDF file to get started.")
+    st.info(t("Upload a PDF file to get started."))
