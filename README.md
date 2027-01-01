@@ -4,6 +4,8 @@ A Streamlit-based chatbot application that enables you to upload PDF documents a
 
 **Live demo:** [ecems-pdf-chatbot.streamlit.app](https://ecems-pdf-chatbot.streamlit.app/). You need your own Gemini API key. It is used for your session only.
 
+> **Demo asleep?** Streamlit puts the app to sleep after 12 hours without visitors. Click **"Yes, get this app back up!"** and it opens after a short wait.
+
 ## Features
 
 - **PDF Upload**: Easily upload PDF files to extract and index their content
